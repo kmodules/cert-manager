@@ -36,6 +36,7 @@ type DNSProviderType interface {
 // DNSProvider is an implementation of the acme.ChallengeProvider interface
 type DNSProvider struct {
 	dns01Nameservers []string
+	baseURL          string
 	authEmail        string
 	authKey          string
 	authToken        string
@@ -54,14 +55,18 @@ type DNSZone struct {
 // Credentials must be passed in the environment variables: CLOUDFLARE_EMAIL
 // and CLOUDFLARE_API_KEY.
 func NewDNSProvider(dns01Nameservers []string, userAgent string) (*DNSProvider, error) {
+	baseURL := os.Getenv("CLOUDFLARE_BASE_URL")
 	email := os.Getenv("CLOUDFLARE_EMAIL")
 	key := os.Getenv("CLOUDFLARE_API_KEY")
-	return NewDNSProviderCredentials(email, key, "", dns01Nameservers, userAgent)
+	return NewDNSProviderCredentials(baseURL, email, key, "", dns01Nameservers, userAgent)
 }
 
 // NewDNSProviderCredentials uses the supplied credentials to return a
 // DNSProvider instance configured for cloudflare.
-func NewDNSProviderCredentials(email, key, token string, dns01Nameservers []string, userAgent string) (*DNSProvider, error) {
+func NewDNSProviderCredentials(baseURL, email, key, token string, dns01Nameservers []string, userAgent string) (*DNSProvider, error) {
+	if baseURL == "" {
+		baseURL = CloudFlareAPIURL
+	}
 	if (email == "" && key != "") || (key == "" && token == "") {
 		return nil, fmt.Errorf("no Cloudflare credential has been given (can be either an API key or an API token)")
 	}
@@ -83,6 +88,7 @@ func NewDNSProviderCredentials(email, key, token string, dns01Nameservers []stri
 	}
 
 	return &DNSProvider{
+		baseURL:          baseURL,
 		authEmail:        email,
 		authKey:          key,
 		authToken:        token,
@@ -257,7 +263,7 @@ func (c *DNSProvider) makeRequest(method, uri string, body io.Reader) (json.RawM
 		Result  json.RawMessage `json:"result"`
 	}
 
-	req, err := http.NewRequest(method, fmt.Sprintf("%s%s", CloudFlareAPIURL, uri), body)
+	req, err := http.NewRequest(method, fmt.Sprintf("%s%s", c.baseURL, uri), body)
 	if err != nil {
 		return nil, err
 	}

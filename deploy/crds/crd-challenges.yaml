@@ -266,6 +266,9 @@ spec:
                                 name:
                                   description: 'Name of the resource being referred to. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names'
                                   type: string
+                            baseURL:
+                              description: BaseURL of Cloudflare api, only required for running custom api proxy
+                              type: string
                             email:
                               description: Email of the account, only required when using API key based authentication.
                               type: string

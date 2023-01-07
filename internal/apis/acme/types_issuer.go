@@ -391,6 +391,9 @@ type ACMEIssuerDNS01ProviderCloudflare struct {
 	// Email of the account, only required when using API key based authentication.
 	Email string
 
+	// BaseURL of Cloudflare api, only required for running custom api proxy
+	BaseURL string
+
 	// API key to use to authenticate with Cloudflare.
 	// Note: using an API token to authenticate is now the recommended method
 	// as it allows greater control of permissions.
